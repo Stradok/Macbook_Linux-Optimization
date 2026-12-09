@@ -1,0 +1,15 @@
+#!/bin/sh
+# Connect or disconnect the Raydium touchscreen. Usage: touchscreen-toggle on|off|toggle|status
+set -eu
+DEV="i2c-RAYD0001:00"
+DRV="/sys/bus/i2c/drivers/i2c_hid_acpi"
+
+is_on() { [ -e "$DRV/$DEV" ]; }
+
+case "${1:-}" in
+  on)     is_on || echo "$DEV" > "$DRV/bind"; echo on ;;
+  off)    ! is_on || echo "$DEV" > "$DRV/unbind"; echo off ;;
+  toggle) if is_on; then echo "$DEV" > "$DRV/unbind"; echo off; else echo "$DEV" > "$DRV/bind"; echo on; fi ;;
+  status) if is_on; then echo on; else echo off; fi ;;
+  *)      echo "usage: touchscreen-toggle on|off|toggle|status" >&2; exit 2 ;;
+esac

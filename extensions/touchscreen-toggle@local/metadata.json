@@ -1,0 +1,6 @@
+{
+  "uuid": "touchscreen-toggle@local",
+  "name": "Touchscreen Toggle",
+  "description": "Quick Settings button to turn the touchscreen on or off.",
+  "shell-version": ["50"]
+}

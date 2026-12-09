@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Point apps that hard-code an icon file (mostly snaps) at macOS-style WhiteSur icons.
+# Writes per-user launcher overrides to ~/.local/share/applications (same filename
+# as the original, which takes precedence). Safe to re-run; runs automatically via
+# the fix-app-icons.path systemd user unit whenever apps are installed/updated.
+set -u
+OUT="$HOME/.local/share/applications"
+THEME="$HOME/.local/share/icons/WhiteSur"
+mkdir -p "$OUT"
+
+# launcher filename  ->  WhiteSur icon name
+declare -A MAP=(
+  [code_code.desktop]=visual-studio-code
+  [spotify_spotify.desktop]=spotify
+  [firefox_firefox.desktop]=firefox
+  [snap-store_snap-store.desktop]=Appstore
+  [desktop-security-center_desktop-security-center.desktop]=preferences-security
+  [firmware-updater_firmware-updater.desktop]=org.gnome.Firmware
+  [whatsapp-linux-app_whatsapp-linux-app.desktop]=whatsapp-desktop
+)
+
+SRC_DIRS=(/var/lib/snapd/desktop/applications /usr/share/applications)
+
+for name in "${!MAP[@]}"; do
+  src=""
+  for d in "${SRC_DIRS[@]}"; do [ -f "$d/$name" ] && { src="$d/$name"; break; }; done
+  if [ -z "$src" ]; then rm -f "$OUT/$name"; continue; fi   # app removed -> drop override
+  sed "s|^Icon=.*|Icon=${MAP[$name]}|" "$src" > "$OUT/$name.tmp" && mv "$OUT/$name.tmp" "$OUT/$name"
+done
+
+# Apps that use an icon *name* the theme lacks: alias it to the right WhiteSur icon.
+alias_icon() { [ -e "$THEME/apps/scalable/$2.svg" ] && ln -sfn "$2.svg" "$THEME/apps/scalable/$1.svg"; }
+alias_icon claude-desktop claude          # Claude desktop app
+alias_icon input-keyboard ibus-keyboard   # Input Method settings
+alias_icon view-app-grid-ubuntu-symbolic view-app-grid   # Ubuntu Dock "Show Apps" -> Launchpad
+
+gtk-update-icon-cache -qf "$THEME" 2>/dev/null
+update-desktop-database -q "$OUT" 2>/dev/null
+exit 0
