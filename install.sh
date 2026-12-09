@@ -25,6 +25,7 @@ EGO_EXTENSIONS=(
   compiz-windows-effect@hermes83.github.com
   glass-widgets@peter-njoro.github.io
 )
+TIMER_EXTENSION=sleep-timer@local          # Quick Settings sleep timer (shuts the laptop down)
 LOCAL_EXTENSION=touchscreen-toggle@local
 # ThinkPad touchscreen (i2c HID). The touchscreen button is only installed where this exists.
 TOUCH_DEV=/sys/bus/i2c/drivers/i2c_hid_acpi/i2c-RAYD0001:00
@@ -74,8 +75,10 @@ step_extensions() {
   for uuid in "${EGO_EXTENSIONS[@]}"; do
     ego_install "$uuid" && want+=("$uuid") || warn "skipped $uuid"
   done
+  mkdir -p ~/.local/share/gnome-shell/extensions
+  cp -r "$REPO/extensions/$TIMER_EXTENSION" ~/.local/share/gnome-shell/extensions/
+  want+=("$TIMER_EXTENSION")
   if [ -e "$TOUCH_DEV" ]; then
-    mkdir -p ~/.local/share/gnome-shell/extensions
     cp -r "$REPO/extensions/$LOCAL_EXTENSION" ~/.local/share/gnome-shell/extensions/
     want+=("$LOCAL_EXTENSION")
   else

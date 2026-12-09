@@ -1,0 +1,6 @@
+{
+  "uuid": "sleep-timer@local",
+  "name": "Sleep Timer",
+  "description": "Quick Settings button that shuts the laptop down after a chosen time.",
+  "shell-version": ["50"]
+}
