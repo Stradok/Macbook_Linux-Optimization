@@ -7,7 +7,7 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {MIN_SAMPLES, addSample, formatHours, historyWatts} from './estimate.js';
+import {addSample, formatHours, historyWatts, learnedWatts} from './estimate.js';
 
 const BATTERY = '/sys/class/power_supply/BAT0';
 const HISTORY_DIR = '/var/lib/upower';
@@ -141,8 +141,12 @@ export default class BatteryCardExtension extends Extension {
         });
         this._title = this._label('Battery', 'battery-card-title');
         this._card.add_child(this._title);
+        this._left = this._label('', 'battery-card-left');
+        this._card.add_child(this._left);
         this._header = this._row('');
         this._rows = new Map(MODES.map(([mode, name]) => [mode, this._row(name)]));
+        this._hint = this._label('– = use that mode 10 min unplugged', 'battery-card-footer');
+        this._card.add_child(this._hint);
         this._average = this._label('', 'battery-card-footer');
         this._health = this._label('', 'battery-card-footer');
         this._card.add_child(this._average);
@@ -158,27 +162,31 @@ export default class BatteryCardExtension extends Extension {
         const active = this._activeMode();
 
         this._title.text = `Battery ${readText(`${BATTERY}/capacity`) ?? '–'}%`;
-        this._header.now.text = 'Left now';
-        this._header.full.text = `At ${limit}%`;
+        this._header.now.text = 'Until empty';
+        this._header.full.text = `From ${limit}%`;
 
+        // Current mode's own figure once measured, the history average before that.
+        const watts = learnedWatts(this._modes, active) ?? this._historyWatts;
+        const unplugged = readText(`${BATTERY}/status`) === 'Discharging';
+        this._left.text = watts
+            ? `${formatHours(now, watts)} ${unplugged ? 'until empty' : 'if unplugged'}`
+            : 'Measuring…';
+
+        let unmeasured = false;
         for (const [mode, row] of this._rows) {
-            const learned = this._modes[mode];
-            if (learned?.count >= MIN_SAMPLES) {
-                row.now.text = formatHours(now, learned.mean);
-                row.full.text = formatHours(charged, learned.mean);
-            } else {
-                const minutes = Math.ceil((MIN_SAMPLES - (learned?.count ?? 0)) * SAMPLE_SECONDS / 60);
-                row.now.text = 'needs';
-                row.full.text = `${minutes} min`;
-            }
+            const modeWatts = learnedWatts(this._modes, mode);
+            unmeasured ||= !modeWatts;
+            row.now.text = modeWatts ? formatHours(now, modeWatts) : '–';
+            row.full.text = modeWatts ? formatHours(charged, modeWatts) : '–';
             if (mode === active)
                 row.box.add_style_class_name('battery-card-active');
             else
                 row.box.remove_style_class_name('battery-card-active');
         }
+        this._hint.visible = unmeasured;
 
         this._average.text = this._historyWatts
-            ? `${HISTORY_DAYS}-day average: ${formatHours(charged, this._historyWatts)} at ${this._historyWatts.toFixed(1)} W`
+            ? `Full ${limit}% lasts ${formatHours(charged, this._historyWatts)} (${HISTORY_DAYS}-day average)`
             : 'No battery history yet';
         const cycles = readText(`${BATTERY}/cycle_count`);
         this._health.text = `Health ${Math.round(full / design * 100)}%${cycles ? ` · ${cycles} cycles` : ''}`;

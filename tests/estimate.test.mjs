@@ -1,7 +1,7 @@
 // Run: node --test tests/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MAX_WEIGHT, addSample, formatHours, historyWatts} from '../extensions/battery-card@local/estimate.js';
+import {MAX_WEIGHT, addSample, MIN_SAMPLES, formatHours, historyWatts, learnedWatts} from '../extensions/battery-card@local/estimate.js';
 
 test('averages only recent discharging samples with a believable draw', () => {
     const history = [
@@ -39,4 +39,10 @@ test('caps the sample weight so recent use still moves the mean', () => {
 test('formats watt-hours over watts as hours and minutes', () => {
     assert.equal(formatHours(33, 10), '3h 18m');
     assert.equal(formatHours(10.1, 10), '1h 01m');
+});
+
+test('trusts a mode only after enough samples', () => {
+    assert.equal(learnedWatts({}, 'balanced'), null);
+    assert.equal(learnedWatts({balanced: {mean: 9, count: MIN_SAMPLES - 1}}, 'balanced'), null);
+    assert.equal(learnedWatts({balanced: {mean: 9, count: MIN_SAMPLES}}, 'balanced'), 9);
 });

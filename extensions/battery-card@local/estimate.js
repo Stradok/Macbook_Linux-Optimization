@@ -24,6 +24,11 @@ export function addSample(modes, mode, watts) {
     return {...modes, [mode]: {mean: mean + (watts - mean) / weight, count: weight}};
 }
 
+// A mode's average draw, or null until it has been watched long enough to trust.
+export function learnedWatts(modes, mode) {
+    return modes[mode]?.count >= MIN_SAMPLES ? modes[mode].mean : null;
+}
+
 export function formatHours(wattHours, watts) {
     const minutes = Math.round(wattHours / watts * 60);
     return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`;
