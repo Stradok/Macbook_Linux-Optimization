@@ -1,0 +1,45 @@
+/* Card look copied from Glass Widgets' .glass-card so it matches even if that is off. */
+.battery-card {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 25px;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.15);
+  padding: 14px 16px;
+  width: 250px;
+  spacing: 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: sans-serif;
+  font-size: 12px;
+}
+
+.battery-card-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.battery-card-row {
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+
+.battery-card-active {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: bold;
+}
+
+.battery-card-name { width: 100px; }
+
+.battery-card-value {
+  width: 66px;
+  text-align: right;
+}
+
+.battery-card-footer {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}

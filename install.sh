@@ -26,6 +26,7 @@ EGO_EXTENSIONS=(
   glass-widgets@peter-njoro.github.io
 )
 TIMER_EXTENSION=sleep-timer@local          # Quick Settings sleep timer (shuts the laptop down)
+BATTERY_EXTENSION=battery-card@local       # desktop card: battery life per power mode
 LOCAL_EXTENSION=touchscreen-toggle@local
 # ThinkPad touchscreen (i2c HID). The touchscreen button is only installed where this exists.
 TOUCH_DEV=/sys/bus/i2c/drivers/i2c_hid_acpi/i2c-RAYD0001:00
@@ -78,6 +79,10 @@ step_extensions() {
   mkdir -p ~/.local/share/gnome-shell/extensions
   cp -r "$REPO/extensions/$TIMER_EXTENSION" ~/.local/share/gnome-shell/extensions/
   want+=("$TIMER_EXTENSION")
+  if [ -e "$BATTERY/energy_now" ]; then   # the card needs watt-hour readings
+    cp -r "$REPO/extensions/$BATTERY_EXTENSION" ~/.local/share/gnome-shell/extensions/
+    want+=("$BATTERY_EXTENSION")
+  fi
   if [ -e "$TOUCH_DEV" ]; then
     cp -r "$REPO/extensions/$LOCAL_EXTENSION" ~/.local/share/gnome-shell/extensions/
     want+=("$LOCAL_EXTENSION")

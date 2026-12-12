@@ -1,0 +1,6 @@
+{
+  "uuid": "battery-card@local",
+  "name": "Battery Card",
+  "description": "Desktop card showing battery life per power mode, from upower history.",
+  "shell-version": ["50"]
+}
